@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>용과 같이 · 캐릭터 문서로 이동</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { min-height: 95vh; display: grid; place-items: center; text-align: center; }
+  button { padding: .6em 1em; font: inherit; cursor: pointer; }
+</style>
+<main>
+  <p id="status" role="status">캐릭터 문서로 이동 중입니다…</p>
+  <button id="retry" hidden>다시 시도</button>
+  <noscript>자동 이동하려면 자바스크립트를 켜 주세요.</noscript>
+</main>
+<script type="module">
+  const status = document.querySelector('#status');
+  const retry = document.querySelector('#retry');
+  const characters = ['키류 카즈마', '마지마 고로'];
+
+  async function redirect() {
+    retry.hidden = true;
+    status.textContent = '캐릭터 문서로 이동 중입니다…';
+    try {
+      const response = await fetch('https://api64.ipify.org?format=json', {
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) throw new Error('IP lookup failed');
+      const { ip } = await response.json();
+      if (typeof ip !== 'string' || !ip.trim()) throw new Error('Missing IP');
+      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip.trim()));
+      const character = characters[new Uint8Array(hash)[0] % characters.length];
+      location.replace('https://namu.wiki/w/' + encodeURIComponent(character));
+    } catch {
+      status.textContent = '공인 IP를 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.';
+      retry.hidden = false;
+    }
+  }
+
+  retry.addEventListener('click', redirect);
+  redirect();
+</script>
+</html>
