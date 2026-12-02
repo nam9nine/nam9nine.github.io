@@ -16,7 +16,37 @@
 <script type="module">
   const status = document.querySelector('#status');
   const retry = document.querySelector('#retry');
-  const characters = ['키류 카즈마', '마지마 고로'];
+  const characters = [
+    "키류 카즈마",
+    "니시키야마 아키라",
+    "고다 류지",
+    "미네 요시타카",
+    "도지마 다이고",
+    "아키야마 슌",
+    "타니무라 마사요시",
+    "시나다 타츠오",
+    "사에지마 타이가",
+    "마지마 고로",
+    "쵸우 티안유",
+    "한준기",
+    "오다 준",
+    "타치바나 테츠",
+    "사와무라 하루카",
+    "박미려",
+    "칸다 츠요시",
+    "이와미 츠네오",
+    "아다치 코이치",
+    "난바 유우",
+    "카시와기 오사무",
+    "야마이 유타카",
+    "카스가 이치반",
+    "사가와 츠카사",
+    "신도 코지",
+    "아이자와 마사토",
+    "브라이스 페어차일드",
+    "쿠제 다이사쿠",
+    "아와노 히로키"
+  ];
 
   async function redirect() {
     retry.hidden = true;
@@ -31,7 +61,7 @@
       const { ip } = await response.json();
       if (typeof ip !== 'string' || !ip.trim()) throw new Error('Missing IP');
       const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip.trim()));
-      const character = characters[new Uint8Array(hash)[0] % characters.length];
+      const character = characters[new DataView(hash).getUint32(0) % characters.length];
       location.replace('https://namu.wiki/w/' + encodeURIComponent(character));
     } catch {
       status.textContent = '공인 IP를 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.';
